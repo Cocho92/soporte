@@ -841,7 +841,7 @@ function Modo-Instalar {
         -Argument "-NoProfile -ExecutionPolicy Bypass -File `"$RutaScript`" -Modo sesion"
     $principal = New-ScheduledTaskPrincipal -UserId $usuario -LogonType Interactive -RunLevel Highest
     $ajustes = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries `
-        -ExecutionTimeLimit (New-TimeSpan -Seconds 0) -MultipleInstances IgnoreNew
+        -ExecutionTimeLimit (New-TimeSpan -Seconds 0) -MultipleInstances StopExisting
     Register-ScheduledTask -TaskName $Tarea -Action $accion -Principal $principal -Settings $ajustes -Force | Out-Null
     Programar-Limpieza $null
 
