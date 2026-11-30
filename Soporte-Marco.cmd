@@ -841,14 +841,16 @@ function Modo-Instalar {
         -Argument "-NoProfile -ExecutionPolicy Bypass -File `"$RutaScript`" -Modo sesion"
     $principal = New-ScheduledTaskPrincipal -UserId $usuario -LogonType Interactive -RunLevel Highest
     $ajustes = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries `
-        -ExecutionTimeLimit (New-TimeSpan -Seconds 0) -MultipleInstances StopExisting
+        -ExecutionTimeLimit (New-TimeSpan -Seconds 0) -MultipleInstances IgnoreNew
     Register-ScheduledTask -TaskName $Tarea -Action $accion -Principal $principal -Settings $ajustes -Force | Out-Null
     Programar-Limpieza $null
 
+    # El icono primero termina cualquier instancia anterior que haya quedado colgada y despues arranca
+    # una nueva, para no quedar bloqueado si una sesion previa no cerro bien. Corre oculto (sin ventana).
     $ws = New-Object -ComObject WScript.Shell
     $acceso = $ws.CreateShortcut((Join-Path $env:PUBLIC 'Desktop\Soporte Marco.lnk'))
-    $acceso.TargetPath = Join-Path $env:SystemRoot 'System32\schtasks.exe'
-    $acceso.Arguments = "/run /tn `"$Tarea`""
+    $acceso.TargetPath = $PowerShellExe
+    $acceso.Arguments = "-NoProfile -WindowStyle Hidden -Command ""schtasks /end /tn '$Tarea' 2>`$null | Out-Null; Start-Sleep -Milliseconds 800; schtasks /run /tn '$Tarea' | Out-Null"""
     $acceso.WindowStyle = 7
     $acceso.IconLocation = (Join-Path $env:SystemRoot 'System32\msra.exe') + ',0'
     $acceso.Description = 'Abrir una sesion de soporte con Marco'
